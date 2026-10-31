@@ -1,0 +1,12 @@
+{
+  // Yalnız tip kontrolü: npx tsc --noEmit -p scripts/golden-export/tsconfig.json
+  // Çalıştırma harness tsconfig'iyle yapılır ("@/lib/supabase" → scripts/shims/supabaseService.ts).
+  "extends": "../tsconfig.harness.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node", "vite/client"],
+    "lib": ["DOM", "ES2022"],
+    "target": "ES2022"
+  },
+  "include": ["./*.ts"]
+}
