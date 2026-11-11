@@ -23,7 +23,16 @@
       "Bash(npm run *)",
       "PowerShell(git diff --cached --name-status; \"---remote\"; git remote -v; \"---branch\"; git status -sb | Select-Object -First 1; \"---autocrlf\"; git config core.autocrlf; \"---root\"; Get-ChildItem -Name | Where-Object { $_ -match '\\\\.\\(sh|js\\)$' -or $_ -eq '.gitattributes' })",
       "PowerShell(Get-ChildItem -Directory \"C:\\\\Users\\\\Hawk Gaming\\\\Desktop\" -Name; \"---\"; Get-ChildItem -Directory \"C:\\\\Users\\\\Hawk Gaming\" -Name | Where-Object { $_ -match 'aril|sync' })",
-      "mcp__claude_ai_Supabase__list_migrations"
+      "mcp__claude_ai_Supabase__list_migrations",
+      "Bash(grep -nE \"^// S[0-9]+|console.log\\\\\\(\\\\\"\\\\\\\\\\\\\\\\n── |calculateInvoice|import \" scripts/check-ges-allocation-modes.ts)",
+      "Bash(awk 'NR>=286' src/lib/invoiceMethods.ts)",
+      "Bash(awk 'NR>=738' src/components/utils/invoiceSnapshots.ts)",
+      "Bash(awk 'NR>=187 && NR<=665' src/components/utils/invoiceSnapshots.ts)",
+      "Bash(echo \"EXIT=$?\")",
+      "Read(//c/Users/Hawk Gaming/Desktop/**)",
+      "Read(//c/Users/Hawk Gaming/.claude/plans/**)",
+      "Bash(cd \"/c/Users/Hawk Gaming/Desktop/PORTECO-v3\" && head -20 package.json; find . -path ./node_modules -prune -o -type f -print | grep -v node_modules | head -40)",
+      "Read(//c/Users/Hawk Gaming/Desktop/PORTECO-v3/**)"
     ],
     "additionalDirectories": [
       "C:\\Users\\Hawk Gaming\\Desktop\\aril-sync-main"
