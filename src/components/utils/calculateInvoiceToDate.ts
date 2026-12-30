@@ -191,54 +191,39 @@ async function fetchSubDigerDegerler(
   throw r1.error;
 }
 
+/** PTF hücresi → sayı. null/undefined/boş = EKSİK (null); gerçek 0 geçerli fiyattır.
+ *  num() burada kullanılmaz: Number(null) === 0 olduğundan eksik saat 0 TL sayılırdı. */
+function ptfOrNull(v: unknown): number | null {
+  if (v == null || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
 async function fetchPtfMapToDate(params: {
   supabase: SupabaseClient;
   startIso: string;
   endIso: string; // inclusive end
 }) {
   const { supabase, startIso, endIso } = params;
+  const range = { supabase, startIso, endIso, endInclusive: true };
 
-  // önce ptf_tl_kwh dene (paginated - PostgREST max_rows limiti aşılmasın)
-  const r1 = await fetchAllPtf({
-    supabase,
-    columns: "ts, ptf_tl_kwh",
-    startIso,
-    endIso,
-    endInclusive: true,
-  });
-
-  if (!r1.error) {
-    const map = new Map<string, number>();
-    for (const row of r1.data ?? []) {
-      const v = num((row as any).ptf_tl_kwh, NaN);
-      if (!Number.isFinite(v)) continue;
-      map.set(hourKeyUtc((row as any).ts), v);
-    }
-    return map;
+  // Kaynak ptf_tl_mwh / 1000 (billedInvoiceInputs ve hourlyNetAggregates ile aynı).
+  // ptf_tl_kwh 2026-05'ten beri NULL; yalnız mwh boş olan saatte yedek.
+  // paginated - PostgREST max_rows limiti aşılmasın
+  let res = await fetchAllPtf({ ...range, columns: "ts, ptf_tl_mwh, ptf_tl_kwh" });
+  if (res.error && isMissingColumnError(res.error, "ptf_tl_kwh")) {
+    res = await fetchAllPtf({ ...range, columns: "ts, ptf_tl_mwh" });
   }
+  if (res.error) throw res.error;
 
-  // fallback: ptf_tl_mwh / 1000
-  if (isMissingColumnError(r1.error, "ptf_tl_kwh")) {
-    const r2 = await fetchAllPtf({
-      supabase,
-      columns: "ts, ptf_tl_mwh",
-      startIso,
-      endIso,
-      endInclusive: true,
-    });
-
-    if (r2.error) throw r2.error;
-
-    const map = new Map<string, number>();
-    for (const row of r2.data ?? []) {
-      const mwh = num((row as any).ptf_tl_mwh, NaN);
-      if (!Number.isFinite(mwh)) continue;
-      map.set(hourKeyUtc((row as any).ts), mwh / 1000); // TL/kWh
-    }
-    return map;
+  const map = new Map<string, number>();
+  for (const row of res.data as Array<{ ts: string; ptf_tl_mwh?: unknown; ptf_tl_kwh?: unknown }>) {
+    const mwh = ptfOrNull(row.ptf_tl_mwh);
+    const ptf = mwh != null ? mwh / 1000 : ptfOrNull(row.ptf_tl_kwh); // TL/kWh
+    if (ptf == null) continue; // PTF'siz saat haritaya girmez → skippedKwh
+    map.set(hourKeyUtc(row.ts), ptf);
   }
-
-  throw r1.error;
+  return map;
 }
 
 export type MonthInvoiceToDateResult = {
